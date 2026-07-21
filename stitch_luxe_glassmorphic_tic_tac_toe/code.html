@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TIC-TAC-TOE | Digital Ethereal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&amp;family=Inter:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed": "#3f001b",
+                    "on-tertiary-container": "#fffeff",
+                    "surface": "#0b1326",
+                    "tertiary-container": "#da2c76",
+                    "on-surface": "#dae2fd",
+                    "on-error-container": "#ffdad6",
+                    "surface-dim": "#0b1326",
+                    "tertiary-fixed": "#ffd9e1",
+                    "secondary-fixed": "#b7eaff",
+                    "on-primary-fixed-variant": "#74009f",
+                    "secondary-fixed-dim": "#4cd6ff",
+                    "on-tertiary-fixed-variant": "#8e0046",
+                    "on-secondary-container": "#00566b",
+                    "surface-container-highest": "#2d3449",
+                    "inverse-surface": "#dae2fd",
+                    "surface-container": "#171f33",
+                    "on-primary-fixed": "#320047",
+                    "primary": "#ecb2ff",
+                    "surface-tint": "#ecb2ff",
+                    "error-container": "#93000a",
+                    "outline-variant": "#514255",
+                    "surface-container-lowest": "#060e20",
+                    "on-primary-container": "#ffffff",
+                    "primary-fixed-dim": "#ecb2ff",
+                    "on-secondary": "#003543",
+                    "outline": "#9d8ba0",
+                    "inverse-on-surface": "#283044",
+                    "background": "#0b1326",
+                    "primary-fixed": "#f8d8ff",
+                    "primary-container": "#bd00ff",
+                    "surface-container-low": "#131b2e",
+                    "on-secondary-fixed-variant": "#004e60",
+                    "inverse-primary": "#9900cf",
+                    "surface-variant": "#2d3449",
+                    "on-tertiary": "#650030",
+                    "error": "#ffb4ab",
+                    "secondary-container": "#14d1ff",
+                    "on-surface-variant": "#d4c0d7",
+                    "on-error": "#690005",
+                    "on-background": "#dae2fd",
+                    "on-primary": "#520071",
+                    "surface-bright": "#31394d",
+                    "surface-container-high": "#222a3d",
+                    "tertiary-fixed-dim": "#ffb1c6",
+                    "secondary": "#a6e6ff",
+                    "on-secondary-fixed": "#001f28",
+                    "tertiary": "#ffb1c6"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "max-width": "1200px",
+                    "container-padding": "2rem",
+                    "grid-gap": "1.5rem",
+                    "unit": "8px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Quicksand"],
+                    "headline-lg": ["Quicksand"],
+                    "body-md": ["Quicksand"],
+                    "label-caps": ["Inter"],
+                    "display": ["Quicksand"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["18px", {"lineHeight": "1.6", "fontWeight": "500"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #0b1326; overflow: hidden; }
+        .glass-panel { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass-card { backdrop-filter: blur(30px); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        .active-glow-x { box-shadow: 0 0 30px rgba(236, 178, 255, 0.3); border-color: rgba(236, 178, 255, 0.6) !important; }
+        .active-glow-o { box-shadow: 0 0 30px rgba(76, 214, 255, 0.3); border-color: rgba(76, 214, 255, 0.6) !important; }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+        .pulse-active { animation: pulse-soft 2s infinite ease-in-out; }
+
+        .cell-hover:hover::after {
+            content: attr(data-preview);
+            position: absolute;
+            opacity: 0.2;
+            font-size: 3rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+        }
+
+        .win-line {
+            position: absolute;
+            background: white;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            z-index: 10;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- Ambient Shader Background -->
+<!-- STITCH_SHADER_START:ANIMATION_2 class="fixed inset-0 w-full h-full -z-10 opacity-60" -->
+<div class="fixed inset-0 w-full h-full -z-10 opacity-60" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_2" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_2');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+
+uniform float u_time;
+uniform vec2 u_resolution;
+varying vec2 v_texCoord;
+
+void main() {
+    vec2 uv = v_texCoord;
+    
+    // Create a moving gradient background
+    vec3 color1 = vec3(0.74, 0.0, 1.0); // Purple
+    vec3 color2 = vec3(0.0, 0.47, 1.0); // Blue
+    vec3 color3 = vec3(0.0, 1.0, 0.8); // Teal
+    vec3 color4 = vec3(1.0, 0.0, 0.6); // Pink
+    
+    float t = u_time * 0.2;
+    
+    vec2 p1 = vec2(0.5 + 0.5 * sin(t), 0.5 + 0.5 * cos(t));
+    vec2 p2 = vec2(0.5 + 0.5 * cos(t * 1.3), 0.5 + 0.5 * sin(t * 0.8));
+    vec2 p3 = vec2(0.5 + 0.5 * sin(t * 0.7), 0.5 + 0.5 * cos(t * 1.2));
+    
+    float d1 = length(uv - p1);
+    float d2 = length(uv - p2);
+    float d3 = length(uv - p3);
+    
+    vec3 finalColor = mix(color1, color2, clamp(d1, 0.0, 1.0));
+    finalColor = mix(finalColor, color3, 1.0 - clamp(d2, 0.0, 1.0));
+    finalColor = mix(finalColor, color4, 1.0 - clamp(d3, 0.0, 1.0));
+    
+    gl_FragColor = vec4(finalColor * 0.4 + 0.1, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_2 -->
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-container-padding py-4 bg-surface/30 backdrop-blur-xl border-b border-white/10">
+<div class="flex items-center gap-3">
+<span class="font-display text-headline-lg-mobile md:text-headline-lg text-primary drop-shadow-[0_0_10px_rgba(236,178,255,0.5)] tracking-tighter">TIC-TAC-TOE</span>
+</div>
+<div class="flex gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-all duration-300 scale-105 active:scale-95">history</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-all duration-300 scale-105 active:scale-95" onclick="toggleSettings()">settings</button>
+</div>
+</header>
+<!-- Main Game Canvas -->
+<main class="relative min-h-screen flex flex-col items-center justify-center p-6 gap-8 pt-24 pb-24">
+<!-- Scoreboard & Player Status -->
+<div class="w-full max-w-lg grid grid-cols-3 gap-grid-gap mb-4">
+<!-- Player X -->
+<div class="glass-card rounded-lg p-4 flex flex-col items-center gap-1 active-glow-x transition-all duration-500" id="player-x-card">
+<span class="font-label-caps text-primary text-xs uppercase tracking-widest">Player X</span>
+<span class="text-3xl font-bold font-display" id="score-x">0</span>
+<div class="w-2 h-2 rounded-full bg-primary mt-2 status-dot"></div>
+</div>
+<!-- Draws -->
+<div class="glass-card rounded-lg p-4 flex flex-col items-center gap-1 border-white/5 opacity-80">
+<span class="font-label-caps text-on-surface-variant text-xs uppercase tracking-widest">Draws</span>
+<span class="text-3xl font-bold font-display" id="score-draw">0</span>
+</div>
+<!-- Player O -->
+<div class="glass-card rounded-lg p-4 flex flex-col items-center gap-1 transition-all duration-500 opacity-60" id="player-o-card">
+<span class="font-label-caps text-secondary text-xs uppercase tracking-widest">Player O</span>
+<span class="text-3xl font-bold font-display" id="score-o">0</span>
+<div class="w-2 h-2 rounded-full bg-secondary mt-2 opacity-0 status-dot"></div>
+</div>
+</div>
+<!-- Game Board Container -->
+<div class="relative glass-panel p-4 rounded-xl shadow-2xl shadow-primary/10">
+<div class="grid grid-cols-3 gap-3 w-[320px] h-[320px] md:w-[420px] md:h-[420px]" id="game-board">
+<!-- Cells generated by JS -->
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="0"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="1"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="2"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="3"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="4"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="5"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="6"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="7"></button>
+<button class="cell-hover relative glass-card rounded-lg flex items-center justify-center text-5xl md:text-7xl font-display transition-all duration-300 hover:bg-white/10 active:scale-95" data-cell="8"></button>
+</div>
+<!-- Winning Line Overlay -->
+<div class="absolute inset-0 pointer-events-none overflow-hidden" id="win-overlay"></div>
+</div>
+<!-- Controls -->
+<div class="flex gap-4 w-full max-w-sm">
+<button class="flex-1 bg-primary text-on-primary font-bold py-4 rounded-lg shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2" onclick="resetGame()">
+<span class="material-symbols-outlined">refresh</span>
+                New Game
+            </button>
+<button class="px-6 glass-card text-on-surface hover:bg-white/10 transition-all rounded-lg flex items-center justify-center" onclick="resetScores()">
+<span class="material-symbols-outlined">restart_alt</span>
+</button>
+</div>
+</main>
+<!-- Side Navigation (Settings) -->
+<aside class="fixed right-0 top-0 h-full w-80 translate-x-full bg-surface-container-high/40 backdrop-blur-2xl border-l border-white/10 shadow-2xl shadow-primary/20 z-[60] transition-transform duration-500" id="side-nav">
+<div class="flex flex-col h-full p-6 space-y-grid-gap">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h2 class="font-display text-headline-lg text-primary">Settings</h2>
+<p class="text-sm text-on-surface-variant">Customize your experience</p>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant" onclick="toggleSettings()">close</button>
+</div>
+<nav class="space-y-4">
+<button class="w-full flex items-center gap-4 p-4 bg-primary-container text-on-primary-container rounded-lg font-bold transition-all">
+<span class="material-symbols-outlined">add_box</span>
+                    New Game
+                </button>
+<button class="w-full flex items-center gap-4 p-4 text-on-surface-variant hover:bg-white/5 rounded-lg transition-all">
+<span class="material-symbols-outlined">group</span>
+                    Game Mode
+                </button>
+<button class="w-full flex items-center gap-4 p-4 text-on-surface-variant hover:bg-white/5 rounded-lg transition-all">
+<span class="material-symbols-outlined">psychology</span>
+                    Difficulty
+                </button>
+<button class="w-full flex items-center gap-4 p-4 text-on-surface-variant hover:bg-white/5 rounded-lg transition-all">
+<span class="material-symbols-outlined">palette</span>
+                    Appearance
+                </button>
+</nav>
+<div class="mt-auto">
+<button class="w-full py-4 text-error font-bold border border-error/20 rounded-lg hover:bg-error/10 transition-all">Reset Progress</button>
+</div>
+</div>
+</aside>
+<!-- Celebration Overlay -->
+<div class="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center opacity-0 transition-opacity duration-1000" id="celebration">
+<div class="glass-card p-12 rounded-xl text-center transform scale-90 transition-transform duration-700">
+<h2 class="text-6xl font-display font-extrabold text-white mb-4 drop-shadow-[0_0_20px_rgba(255,255,255,0.6)]" id="win-text">PLAYER X WINS!</h2>
+<p class="text-on-surface-variant text-xl">A beautiful victory.</p>
+</div>
+</div>
+<!-- Bottom Navigation (Mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center h-20 pb-safe bg-surface-container-lowest/20 backdrop-blur-lg border-t border-white/5">
+<button class="flex flex-col items-center justify-center text-secondary-fixed shadow-[0_0_15px_rgba(76,214,255,0.4)] scale-110">
+<span class="material-symbols-outlined">grid_3x3</span>
+<span class="font-label-caps text-[10px]">Play</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-secondary transition-all">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-label-caps text-[10px]">Stats</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-secondary transition-all">
+<span class="material-symbols-outlined">emoji_events</span>
+<span class="font-label-caps text-[10px]">Rank</span>
+</button>
+</nav>
+<script>
+        let currentPlayer = 'X';
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let scores = { X: 0, O: 0, Draw: 0 };
+        let gameActive = true;
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        const cells = document.querySelectorAll('[data-cell]');
+        const playerXCard = document.getElementById('player-x-card');
+        const playerOCard = document.getElementById('player-o-card');
+        const scoreX = document.getElementById('score-x');
+        const scoreO = document.getElementById('score-o');
+        const scoreDraw = document.getElementById('score-draw');
+        const sideNav = document.getElementById('side-nav');
+        const celebration = document.getElementById('celebration');
+        const winText = document.getElementById('win-text');
+
+        function init() {
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+                cell.setAttribute('data-preview', 'X');
+            });
+            updateTurnIndicator();
+        }
+
+        function handleCellClick(e) {
+            const cell = e.target;
+            const index = cell.getAttribute('data-cell');
+
+            if (gameState[index] !== "" || !gameActive) return;
+
+            gameState[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.classList.add(currentPlayer === 'X' ? 'text-primary' : 'text-secondary');
+            cell.classList.add('scale-110');
+            setTimeout(() => cell.classList.remove('scale-110'), 200);
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winningLine = [];
+
+            for (let i = 0; i <= 7; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    winningLine = [a, b, c];
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                scores[currentPlayer]++;
+                updateScores();
+                showCelebration(`${currentPlayer} WINS!`);
+                gameActive = false;
+                return;
+            }
+
+            if (!gameState.includes("")) {
+                scores.Draw++;
+                updateScores();
+                showCelebration("IT'S A DRAW!");
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateTurnIndicator();
+        }
+
+        function updateTurnIndicator() {
+            if (currentPlayer === 'X') {
+                playerXCard.classList.remove('opacity-60');
+                playerXCard.classList.add('active-glow-x', 'pulse-active');
+                playerOCard.classList.add('opacity-60');
+                playerOCard.classList.remove('active-glow-o', 'pulse-active');
+            } else {
+                playerOCard.classList.remove('opacity-60');
+                playerOCard.classList.add('active-glow-o', 'pulse-active');
+                playerXCard.classList.add('opacity-60');
+                playerXCard.classList.remove('active-glow-x', 'pulse-active');
+            }
+            cells.forEach(cell => {
+                if (gameState[cell.getAttribute('data-cell')] === "") {
+                    cell.setAttribute('data-preview', currentPlayer);
+                }
+            });
+        }
+
+        function updateScores() {
+            scoreX.textContent = scores.X;
+            scoreO.textContent = scores.O;
+            scoreDraw.textContent = scores.Draw;
+        }
+
+        function showCelebration(text) {
+            winText.textContent = text;
+            celebration.classList.remove('opacity-0', 'pointer-events-none');
+            celebration.querySelector('div').classList.remove('scale-90');
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                celebration.classList.add('opacity-0', 'pointer-events-none');
+                celebration.querySelector('div').classList.add('scale-90');
+                resetGame();
+            }, 3000);
+        }
+
+        function resetGame() {
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = 'X';
+            gameActive = true;
+            cells.forEach(cell => {
+                cell.textContent = "";
+                cell.classList.remove('text-primary', 'text-secondary');
+            });
+            updateTurnIndicator();
+        }
+
+        function resetScores() {
+            scores = { X: 0, O: 0, Draw: 0 };
+            updateScores();
+            resetGame();
+        }
+
+        function toggleSettings() {
+            sideNav.classList.toggle('translate-x-full');
+        }
+
+        init();
+    </script>
+</body></html>

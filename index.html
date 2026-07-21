@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1326" />
+    <meta
+      name="description"
+      content="A luminous, accessible two-player Tic-Tac-Toe game."
+    />
+    <title>Luminous Tic-Tac-Toe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="ambient ambient--pink" aria-hidden="true"></div>
+    <div class="ambient ambient--blue" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#game" aria-label="Luminous Tic-Tac-Toe home">
+        <span>TIC-TAC-TOE</span>
+      </a>
+      <span class="match-label">Local match</span>
+    </header>
+
+    <main id="game" class="game-shell">
+      <h1 class="sr-only">Luminous Tic-Tac-Toe</h1>
+
+      <section class="scoreboard" aria-label="Match scores">
+        <article id="player-x-card" class="score-card score-card--x is-active">
+          <div class="score-card__heading">
+            <span class="score-card__label">Player X</span>
+            <span class="turn-chip" aria-hidden="true">Turn</span>
+          </div>
+          <strong id="score-x" class="score-card__value">0</strong>
+          <span class="score-card__dot" aria-hidden="true"></span>
+        </article>
+
+        <article class="score-card score-card--draw">
+          <span class="score-card__label">Draws</span>
+          <strong id="score-draws" class="score-card__value">0</strong>
+          <span class="score-card__spacer" aria-hidden="true"></span>
+        </article>
+
+        <article id="player-o-card" class="score-card score-card--o">
+          <div class="score-card__heading">
+            <span class="score-card__label">Player O</span>
+            <span class="turn-chip" aria-hidden="true">Turn</span>
+          </div>
+          <strong id="score-o" class="score-card__value">0</strong>
+          <span class="score-card__dot" aria-hidden="true"></span>
+        </article>
+      </section>
+
+      <div class="status-wrap">
+        <p id="game-status" class="game-status" aria-live="polite" aria-atomic="true">
+          Player X's turn
+        </p>
+      </div>
+
+      <section class="board-shell" aria-label="Tic-Tac-Toe board">
+        <div id="board-stage" class="board-stage">
+          <div id="p5-canvas" class="canvas-host" aria-hidden="true"></div>
+          <div id="board-input-grid" class="board-input-grid" role="grid" aria-label="Game board">
+            <button class="cell-input" type="button" role="gridcell" data-cell="0" tabindex="0"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="1" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="2" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="3" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="4" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="5" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="6" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="7" tabindex="-1"></button>
+            <button class="cell-input" type="button" role="gridcell" data-cell="8" tabindex="-1"></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="game-controls">
+        <button id="new-game-button" class="button button--primary" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" />
+          </svg>
+          <span>New Game</span>
+        </button>
+        <button
+          id="reset-scores-button"
+          class="button button--glass"
+          type="button"
+          aria-label="Reset match scores"
+          title="Reset match scores"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 4v6h6M20 20v-6h-6M5.1 15A8 8 0 0 0 18 17.7M18.9 9A8 8 0 0 0 6 6.3" />
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-dialog-title">
+      <form method="dialog" class="dialog__panel">
+        <div class="dialog__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4v6h6M20 20v-6h-6M5.1 15A8 8 0 0 0 18 17.7M18.9 9A8 8 0 0 0 6 6.3" />
+          </svg>
+        </div>
+        <div>
+          <p class="dialog__eyebrow">Reset match</p>
+          <h2 id="reset-dialog-title">Clear every score?</h2>
+          <p class="dialog__copy">This will also clear the current board. This action cannot be undone.</p>
+        </div>
+        <div class="dialog__actions">
+          <button id="cancel-reset-button" class="button button--glass" value="cancel">Cancel</button>
+          <button id="confirm-reset-button" class="button button--danger" value="confirm">Reset scores</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
